@@ -45,6 +45,9 @@
   input[type=text] { width:100%; padding:.9rem 1rem; font-size:1.05rem; color:var(--txt); background:#031815; border:2px solid #3b6f66; border-radius:14px; }
   input[type=text]::placeholder { color:#7e9a92; }
   input[type=text]:focus { outline:none; border-color:var(--teal); }
+  textarea { width:100%; min-height:9rem; padding:.9rem 1rem; font:inherit; font-size:1.05rem; color:var(--txt); background:#031815; border:2px solid #3b6f66; border-radius:14px; resize:vertical; }
+  textarea:focus { outline:none; border-color:var(--teal); }
+  .contador { text-align:right; color:var(--mut); font-size:.9rem; margin:.2rem 0 0; }
   .field { margin-bottom:1.3rem; }
   .fotofila { display:flex; align-items:center; gap:16px; }
   .avatar { flex:none; width:112px; height:112px; border-radius:50%; border:4px solid var(--pink); background:radial-gradient(circle at 50% 35%, #0f5a4e, #052a25); overflow:hidden; display:grid; place-items:center; }
@@ -176,6 +179,31 @@
     <p id="cErr" class="err" role="alert" hidden></p>
     <p id="cOk" class="aviso" role="status" hidden>Foto cambiada. Nos vemos en el juego.</p>
     <p class="cambiolink"><button type="button" id="volver" class="enlace">Volver</button></p>
+  </form>
+
+  <p id="irAnec" class="cambiolink" hidden><button type="button" id="irAnecBtn" class="enlace">Escribir mi anécdota</button></p>
+
+  <form id="anec" class="card" hidden novalidate>
+    <h2>Tu <span>anécdota</span></h2>
+    <p class="sub"><strong>Escribe una anécdota o secreto que NO contarías a tus padres.</strong></p>
+    <p class="ayuda" style="margin-top:-.4rem">Entra con el nombre y el PIN con los que te apuntaste. Si ya la enviaste, la que escribas ahora la sustituye.</p>
+    <div class="field">
+      <label class="t" for="nNombre">Tu nombre</label>
+      <input id="nNombre" type="text" maxlength="40" autocomplete="off" placeholder="Tu nombre">
+    </div>
+    <div class="field">
+      <label class="t" for="nPin">Tu PIN</label>
+      <input id="nPin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
+    </div>
+    <div class="field">
+      <label class="t" for="nTexto">Tu anécdota o secreto</label>
+      <textarea id="nTexto" maxlength="400" placeholder="Escríbela aquí…"></textarea>
+      <p id="nCont" class="contador">0 / 400</p>
+    </div>
+    <button id="nEnviar" class="acepto" type="submit" disabled><span id="nEnviarTxt">Guardar mi anécdota</span></button>
+    <p id="nErr" class="err" role="alert" hidden></p>
+    <p id="nOk" class="aviso" role="status" hidden>Anécdota guardada. Nos vemos el 19.</p>
+    <p class="cambiolink"><button type="button" id="nVolver" class="enlace">Volver</button></p>
   </form>
 
   <p id="cerrado" class="aviso" role="status" hidden>Este enlace no es válido. Pide el enlace al organizador.</p>
@@ -348,18 +376,18 @@ $("form").addEventListener("submit", async (ev) => {
 /* ------------------------------------------------------------------ cambiar la foto (nombre + PIN) */
 const enlaceValido = /^[A-Za-z0-9]{10,20}$/.test(clave);
 let cArchivo = null;
-function actualizaEnlace() { $("irCambio").hidden = !enlaceValido || !$("cambio").hidden; }
+function actualizaEnlace() { $("irCambio").hidden = !enlaceValido || !$("cambio").hidden || !$("anec").hidden; $("irAnec").hidden = !enlaceValido || !$("cambio").hidden || !$("anec").hidden; }
 actualizaEnlace();
 function cValidar() { $("cEnviar").disabled = !(cArchivo && $("cNombre").value.trim().length >= 2 && /^[0-9]{4}$/.test($("cPin").value)); }
 function abrirCambio() {
-  $("form").hidden = true; $("hecho").hidden = true; $("cerrado").hidden = true; $("cambio").hidden = false; actualizaEnlace();
+  $("form").hidden = true; $("hecho").hidden = true; $("cerrado").hidden = true; $("anec").hidden = true; $("cambio").hidden = false; actualizaEnlace();
   $("cErr").hidden = true; $("cOk").hidden = true;
   try { const d = JSON.parse(localStorage.getItem("sg_invitado") || "null"); if (d) { $("cNombre").value = d.nombre || ""; $("cPin").value = d.pin || ""; } } catch (e) {}
   cValidar();
 }
 $("irCambioBtn").addEventListener("click", abrirCambio);
 $("volver").addEventListener("click", () => {
-  $("cambio").hidden = true;
+  $("cambio").hidden = true; $("anec").hidden = true;
   let hecho = false; try { hecho = !!localStorage.getItem("sg_invitado"); } catch (e) {}
   if (hecho) $("hecho").hidden = false; else $("form").hidden = false;
   actualizaEnlace();
@@ -403,6 +431,52 @@ $("cambio").addEventListener("submit", async (ev) => {
   cArchivo = null; $("cAvatar").classList.remove("con"); $("cAnadirTxt").textContent = "Elegir nueva foto";
   acordeVictoria();
 });
+
+/* ------------------------------------------------------------------ anécdota (nombre + PIN) */
+function nValidar() { $("nEnviar").disabled = !($("nNombre").value.trim().length >= 2 && /^[0-9]{4}$/.test($("nPin").value) && $("nTexto").value.trim().length >= 5); }
+function abrirAnec() {
+  $("form").hidden = true; $("hecho").hidden = true; $("cerrado").hidden = true; $("cambio").hidden = true; $("anec").hidden = false; actualizaEnlace();
+  $("nErr").hidden = true; $("nOk").hidden = true;
+  try { const d = JSON.parse(localStorage.getItem("sg_invitado") || "null"); if (d) { $("nNombre").value = d.nombre || ""; $("nPin").value = d.pin || ""; } } catch (e) {}
+  nValidar();
+}
+$("irAnecBtn").addEventListener("click", abrirAnec);
+$("nVolver").addEventListener("click", () => {
+  $("anec").hidden = true; $("cambio").hidden = true;
+  let hecho = false; try { hecho = !!localStorage.getItem("sg_invitado"); } catch (e) {}
+  if (hecho) $("hecho").hidden = false; else $("form").hidden = false;
+  actualizaEnlace();
+});
+$("nNombre").addEventListener("input", nValidar);
+$("nPin").addEventListener("input", () => { $("nPin").value = $("nPin").value.replace(/[^0-9]/g, "").slice(0, 4); nValidar(); });
+$("nTexto").addEventListener("input", () => { $("nCont").textContent = $("nTexto").value.length + " / 400"; nValidar(); });
+function nFallo(t) { $("nErr").textContent = t; $("nErr").hidden = false; $("nEnviarTxt").textContent = "Guardar mi anécdota"; nValidar(); }
+$("anec").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("nErr").hidden = true; $("nOk").hidden = true;
+  const nombre = $("nNombre").value.replace(/\s+/g, " ").trim();
+  const pin = $("nPin").value;
+  const texto = $("nTexto").value.trim();
+  if (nombre.length < 2 || !/^[0-9]{4}$/.test(pin) || texto.length < 5) return;
+  $("nEnviar").disabled = true; $("nEnviarTxt").textContent = "Enviando…";
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/guardar_anecdota", { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_nombre: nombre, p_pin: pin, p_texto: texto }) });
+    if (!r.ok) return nFallo("No se pudo guardar. Inténtalo de nuevo.");
+    const res = await r.json();
+    if (res === "no") return nFallo("Nombre o PIN incorrectos. Escríbelos tal y como te apuntaste.");
+    if (res === "bloqueado") return nFallo("Demasiados intentos. Espera 10 minutos e inténtalo de nuevo.");
+    if (res === "texto") return nFallo("Escribe entre 5 y 400 caracteres.");
+    if (res !== "ok") return nFallo("No se pudo guardar. Inténtalo de nuevo.");
+  } catch (e) {
+    return nFallo("Sin conexión. Inténtalo de nuevo cuando vuelva la señal.");
+  }
+  try { localStorage.setItem("sg_invitado", JSON.stringify({ nombre, pin })); } catch (e) {}
+  $("nOk").hidden = false; $("nEnviarTxt").textContent = "Guardar mi anécdota";
+  $("nEnviar").disabled = true; $("nTexto").value = ""; $("nCont").textContent = "0 / 400";
+  acordeVictoria();
+});
+// Enlace directo a la anécdota:  ?k=…&a=1
+if (enlaceValido && new URLSearchParams(location.search).get("a") === "1") abrirAnec();
 </script>
 </body>
 </html>
