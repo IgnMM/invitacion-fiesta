@@ -30,10 +30,6 @@
   .plan span { display:block; }
   .plan .lugar { color:var(--mut); margin:.05rem 0 .35rem; }
   .plan .lugar::before { content:"📍 "; }
-  .escuchar { display:inline-flex; align-items:center; gap:.6rem; width:auto; padding:.6rem 1.1rem; font-size:1rem; font-weight:700; color:var(--txt);
-              background:rgba(4,32,28,.55); border:2px solid var(--pink); border-radius:999px; cursor:pointer; }
-  .escuchar svg { width:22px; height:22px; fill:var(--pink); }
-  .escuchar[disabled] { opacity:.6; }
 
   /* Tarjeta del formulario */
   .card { margin:-8px 14px 28px; padding:22px 20px 20px; background:var(--card); border:2px solid var(--line); border-radius:22px;
@@ -90,10 +86,6 @@
     <h1>Te han elegido. <span class="q">¿Aceptas el reto?</span></h1>
     <p class="pill">19 DIC 2026 · 13:00 h</p>
     <p class="plan"><span>Brunch y juegos · 13:00 h</span><span class="lugar">IQG · Nena Casas 71</span><span>Después, tardeo en Bling Bling</span></p>
-    <button id="escuchar" class="escuchar" type="button" aria-label="Escuchar invitación">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-      <span id="escucharTxt">Escuchar invitación</span>
-    </button>
   </header>
 
   <form id="form" class="card" hidden novalidate>
@@ -184,26 +176,39 @@
   <p id="irAnec" class="cambiolink" hidden><button type="button" id="irAnecBtn" class="enlace">Escribir mi anécdota</button></p>
 
   <form id="anec" class="card" hidden novalidate>
-    <h2>Tu <span>anécdota</span></h2>
-    <p class="sub"><strong>Escribe una anécdota o secreto que NO contarías a tus padres.</strong></p>
-    <p class="ayuda" style="margin-top:-.4rem">Entra con el nombre y el PIN con los que te apuntaste. Si ya la enviaste, la que escribas ahora la sustituye.</p>
-    <div class="field">
-      <label class="t" for="nNombre">Tu nombre</label>
-      <input id="nNombre" type="text" maxlength="40" autocomplete="off" placeholder="Tu nombre">
+    <!-- Paso 1: entrar con nombre + PIN -->
+    <div id="anecEntrar">
+      <h2>Entra a tu <span>perfil</span></h2>
+      <p class="sub">Escribe el nombre y el PIN con los que te apuntaste.</p>
+      <div class="field">
+        <label class="t" for="nNombre">Tu nombre</label>
+        <input id="nNombre" type="text" maxlength="40" autocomplete="off" placeholder="Tu nombre">
+      </div>
+      <div class="field">
+        <label class="t" for="nPin">Tu PIN</label>
+        <input id="nPin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
+      </div>
+      <button id="nEntrar" class="acepto" type="button" disabled><span id="nEntrarTxt">Entrar</span></button>
+      <p id="nErrEntrar" class="err" role="alert" hidden></p>
     </div>
-    <div class="field">
-      <label class="t" for="nPin">Tu PIN</label>
-      <input id="nPin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
+    <!-- Paso 2: su perfil (foto) y la anécdota -->
+    <div id="anecEscribir" hidden>
+      <div class="fotofila" style="margin-bottom:1rem">
+        <div id="nAvatar" class="avatar"><img id="nFoto" alt="Tu foto"></div>
+        <div><h2 style="margin:0">Hola, <span id="nHola"></span></h2><p class="ayuda" style="margin:.3rem 0 0">Tu foto de jugador</p></div>
+      </div>
+      <p class="sub"><strong>Escribe una anécdota o secreto que NO contarías a tus padres.</strong></p>
+      <p id="nPrevia" class="ayuda" style="margin-top:-.4rem" hidden>Ya enviaste una: la que escribas ahora la sustituye.</p>
+      <div class="field">
+        <label class="t" for="nTexto">Tu anécdota o secreto</label>
+        <textarea id="nTexto" maxlength="400" placeholder="Escríbela aquí…"></textarea>
+        <p id="nCont" class="contador">0 / 400</p>
+      </div>
+      <button id="nEnviar" class="acepto" type="submit" disabled><span id="nEnviarTxt">Guardar mi anécdota</span></button>
+      <p id="nErr" class="err" role="alert" hidden></p>
+      <p id="nOk" class="aviso" role="status" hidden>Anécdota guardada. Nos vemos el 19.</p>
     </div>
-    <div class="field">
-      <label class="t" for="nTexto">Tu anécdota o secreto</label>
-      <textarea id="nTexto" maxlength="400" placeholder="Escríbela aquí…"></textarea>
-      <p id="nCont" class="contador">0 / 400</p>
-    </div>
-    <button id="nEnviar" class="acepto" type="submit" disabled><span id="nEnviarTxt">Guardar mi anécdota</span></button>
-    <p id="nErr" class="err" role="alert" hidden></p>
-    <p id="nOk" class="aviso" role="status" hidden>Anécdota guardada. Nos vemos el 19.</p>
-    <p class="cambiolink"><button type="button" id="nVolver" class="enlace">Volver</button></p>
+    <p class="cambiolink"><button type="button" id="nVolver" class="enlace">Salir</button></p>
   </form>
 
   <p id="cerrado" class="aviso" role="status" hidden>Este enlace no es válido. Pide el enlace al organizador.</p>
@@ -214,7 +219,6 @@
 const SUPABASE_URL = "https://thloealibyuhqxgesjse.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WWQgAfObHlQC7tHGGxmh7w_hhhyDftM";
 const MAX_LADO = 1280;
-const TEXTO_VOZ = "Atención, participante. Has recibido una invitación al cumpleaños de Ignacio. Tu primera prueba es sencilla: escribe tu nombre y añade tu foto. Las siguientes… ya veremos.";
 
 const $ = (id) => document.getElementById(id);
 const clave = new URLSearchParams(location.search).get("k") || "";
@@ -240,13 +244,6 @@ function nota(freq, t0, dur, vol) {
   const o2 = a.createOscillator(); o2.type = "triangle"; o2.frequency.value = freq * 2; const g2 = a.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(g);
   o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
 }
-// Tres notas cortas antes de la voz. Devuelve cuánto duran (s).
-function tresNotas() {
-  const a = audio(); if (!a) return 0;
-  const t = a.currentTime + 0.05;
-  nota(659.25, t, 0.45, 0.22); nota(783.99, t + 0.26, 0.45, 0.22); nota(1046.5, t + 0.52, 0.8, 0.22);
-  return 1.45;
-}
 // Pequeño acorde de victoria al completar la inscripción.
 function acordeVictoria() {
   const a = audio(); if (!a) return;
@@ -254,42 +251,6 @@ function acordeVictoria() {
   [523.25, 659.25, 783.99].forEach((f, i) => nota(f, t + i * 0.09, 1.1, 0.16));
   nota(1046.5, t + 0.3, 1.4, 0.18);
 }
-
-/* ------------------------------------------------------------------ locutora: Bienvenida_suerte_v4.mp3 si existe; si no, la voz del móvil */
-// Si hay Bienvenida_suerte_v4.mp3 suena ella SOLA (ya lleva su propia música); las tres notas de caja de música solo acompañan a la voz del móvil.
-// El audio empieza con cuatro notas (do 0,00 s · mi 0,40 s · sol 0,75 s · do agudo 1,15 s) y la voz entra hacia los 3 s.
-// INICIO_VOZ salta las primeras; para probar sin publicar de nuevo se puede añadir al enlace «&inicio=0.75».
-const INICIO_VOZ = Math.min(2.5, Math.max(0, Number(new URLSearchParams(location.search).get("inicio")) || 0));
-const hayMp3 = fetch("Bienvenida_suerte_v4.mp3", { method: "HEAD" }).then((r) => r.ok).catch(() => false);
-
-function vozDelMovil() {
-  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-  const es = vs.filter((v) => /^es(-|_|$)/i.test(v.lang));
-  return es.find((v) => /(mónica|monica|paulina|helena|laura|elvira|google español|female|mujer)/i.test(v.name)) || es.find((v) => /es-ES/i.test(v.lang)) || es[0] || null;
-}
-
-let sonando = false;
-function fin() { sonando = false; $("escuchar").disabled = false; $("escucharTxt").textContent = "Escuchar invitación"; }
-$("escuchar").addEventListener("click", async () => {
-  if (sonando) return;
-  sonando = true; $("escuchar").disabled = true; $("escucharTxt").textContent = "Reproduciendo…";
-  if (await hayMp3) {
-    const el = new Audio("Bienvenida_suerte_v4.mp3" + (INICIO_VOZ > 0 ? "#t=" + INICIO_VOZ : ""));
-    el.onended = fin; el.onerror = fin;
-    el.play().catch(fin);
-    return;
-  }
-  const espera = tresNotas();
-  setTimeout(() => {
-    if (window.speechSynthesis) {
-      const u = new SpeechSynthesisUtterance(TEXTO_VOZ);
-      u.lang = "es-ES"; u.rate = 0.92; u.pitch = 1.05;
-      const v = vozDelMovil(); if (v) u.voice = v;
-      u.onend = fin; u.onerror = fin;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    } else fin();
-  }, espera * 1000);
-});
 
 /* ------------------------------------------------------------------ estado inicial */
 function mostrarHecho(nombre, pin) {
@@ -432,47 +393,82 @@ $("cambio").addEventListener("submit", async (ev) => {
   acordeVictoria();
 });
 
-/* ------------------------------------------------------------------ anécdota (nombre + PIN) */
-function nValidar() { $("nEnviar").disabled = !($("nNombre").value.trim().length >= 2 && /^[0-9]{4}$/.test($("nPin").value) && $("nTexto").value.trim().length >= 5); }
+/* ------------------------------------------------------------------ anécdota: entrar con nombre + PIN → ver su foto → escribir */
+let nNombreOk = "", nPinOk = "";
+function nValidarEntrar() { $("nEntrar").disabled = !($("nNombre").value.trim().length >= 2 && /^[0-9]{4}$/.test($("nPin").value)); }
+function nValidar() { $("nEnviar").disabled = $("nTexto").value.trim().length < 5; }
 function abrirAnec() {
   $("form").hidden = true; $("hecho").hidden = true; $("cerrado").hidden = true; $("cambio").hidden = true; $("anec").hidden = false; actualizaEnlace();
-  $("nErr").hidden = true; $("nOk").hidden = true;
-  try { const d = JSON.parse(localStorage.getItem("sg_invitado") || "null"); if (d) { $("nNombre").value = d.nombre || ""; $("nPin").value = d.pin || ""; } } catch (e) {}
-  nValidar();
+  salirAnec(false);
+}
+function salirAnec(ocultar) {
+  nNombreOk = ""; nPinOk = "";
+  $("nNombre").value = ""; $("nPin").value = ""; $("nTexto").value = ""; $("nCont").textContent = "0 / 400";
+  $("nErrEntrar").hidden = true; $("nErr").hidden = true; $("nOk").hidden = true; $("nPrevia").hidden = true;
+  $("nFoto").removeAttribute("src"); $("nAvatar").classList.remove("con");
+  $("anecEntrar").hidden = false; $("anecEscribir").hidden = true;
+  nValidarEntrar();
+  if (ocultar) {
+    $("anec").hidden = true; $("cambio").hidden = true;
+    let hecho = false; try { hecho = !!localStorage.getItem("sg_invitado"); } catch (e) {}
+    if (hecho) $("hecho").hidden = false; else $("form").hidden = false;
+    actualizaEnlace();
+  }
 }
 $("irAnecBtn").addEventListener("click", abrirAnec);
-$("nVolver").addEventListener("click", () => {
-  $("anec").hidden = true; $("cambio").hidden = true;
-  let hecho = false; try { hecho = !!localStorage.getItem("sg_invitado"); } catch (e) {}
-  if (hecho) $("hecho").hidden = false; else $("form").hidden = false;
-  actualizaEnlace();
-});
-$("nNombre").addEventListener("input", nValidar);
-$("nPin").addEventListener("input", () => { $("nPin").value = $("nPin").value.replace(/[^0-9]/g, "").slice(0, 4); nValidar(); });
+$("nVolver").addEventListener("click", () => salirAnec(true));
+$("nNombre").addEventListener("input", nValidarEntrar);
+$("nPin").addEventListener("input", () => { $("nPin").value = $("nPin").value.replace(/[^0-9]/g, "").slice(0, 4); nValidarEntrar(); });
 $("nTexto").addEventListener("input", () => { $("nCont").textContent = $("nTexto").value.length + " / 400"; nValidar(); });
+
+function nFalloEntrar(t) { $("nErrEntrar").textContent = t; $("nErrEntrar").hidden = false; $("nEntrarTxt").textContent = "Entrar"; nValidarEntrar(); }
+async function entrarAnec() {
+  const nombre = $("nNombre").value.replace(/\s+/g, " ").trim();
+  const pin = $("nPin").value;
+  if (nombre.length < 2 || !/^[0-9]{4}$/.test(pin)) return;
+  $("nErrEntrar").hidden = true; $("nEntrar").disabled = true; $("nEntrarTxt").textContent = "Entrando…";
+  let d;
+  try {
+    const r = await fetch(SUPABASE_URL + "/functions/v1/mi-perfil", { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ nombre, pin }) });
+    if (!r.ok) return nFalloEntrar("No se pudo entrar. Inténtalo de nuevo.");
+    d = await r.json();
+  } catch (e) {
+    return nFalloEntrar("Sin conexión. Inténtalo de nuevo cuando vuelva la señal.");
+  }
+  if (d.res === "no") return nFalloEntrar("Nombre o PIN incorrectos. Escríbelos tal y como te apuntaste.");
+  if (d.res === "bloqueado") return nFalloEntrar("Demasiados intentos. Espera 10 minutos e inténtalo de nuevo.");
+  if (d.res !== "ok") return nFalloEntrar("No se pudo entrar. Inténtalo de nuevo.");
+  nNombreOk = nombre; nPinOk = pin;
+  $("nHola").textContent = d.nombre || nombre;
+  if (d.fotoUrl) { $("nFoto").src = d.fotoUrl; $("nAvatar").classList.add("con"); }
+  if (d.anecdota) { $("nTexto").value = d.anecdota; $("nCont").textContent = d.anecdota.length + " / 400"; $("nPrevia").hidden = false; }
+  $("nNombre").value = ""; $("nPin").value = "";
+  $("anecEntrar").hidden = true; $("anecEscribir").hidden = false;
+  nValidar();
+}
+$("nEntrar").addEventListener("click", entrarAnec);
+$("nPin").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!$("nEntrar").disabled) entrarAnec(); } });
+
 function nFallo(t) { $("nErr").textContent = t; $("nErr").hidden = false; $("nEnviarTxt").textContent = "Guardar mi anécdota"; nValidar(); }
 $("anec").addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  if ($("anecEscribir").hidden) return;
   $("nErr").hidden = true; $("nOk").hidden = true;
-  const nombre = $("nNombre").value.replace(/\s+/g, " ").trim();
-  const pin = $("nPin").value;
   const texto = $("nTexto").value.trim();
-  if (nombre.length < 2 || !/^[0-9]{4}$/.test(pin) || texto.length < 5) return;
+  if (!nNombreOk || texto.length < 5) return;
   $("nEnviar").disabled = true; $("nEnviarTxt").textContent = "Enviando…";
   try {
-    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/guardar_anecdota", { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_nombre: nombre, p_pin: pin, p_texto: texto }) });
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/guardar_anecdota", { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_nombre: nNombreOk, p_pin: nPinOk, p_texto: texto }) });
     if (!r.ok) return nFallo("No se pudo guardar. Inténtalo de nuevo.");
     const res = await r.json();
-    if (res === "no") return nFallo("Nombre o PIN incorrectos. Escríbelos tal y como te apuntaste.");
+    if (res === "no") return nFallo("No se pudo comprobar tu PIN. Sal y vuelve a entrar.");
     if (res === "bloqueado") return nFallo("Demasiados intentos. Espera 10 minutos e inténtalo de nuevo.");
     if (res === "texto") return nFallo("Escribe entre 5 y 400 caracteres.");
     if (res !== "ok") return nFallo("No se pudo guardar. Inténtalo de nuevo.");
   } catch (e) {
     return nFallo("Sin conexión. Inténtalo de nuevo cuando vuelva la señal.");
   }
-  try { localStorage.setItem("sg_invitado", JSON.stringify({ nombre, pin })); } catch (e) {}
-  $("nOk").hidden = false; $("nEnviarTxt").textContent = "Guardar mi anécdota";
-  $("nEnviar").disabled = true; $("nTexto").value = ""; $("nCont").textContent = "0 / 400";
+  $("nOk").hidden = false; $("nPrevia").hidden = false; $("nEnviarTxt").textContent = "Guardar mi anécdota"; nValidar();
   acordeVictoria();
 });
 // Enlace directo a la anécdota:  ?k=…&a=1
