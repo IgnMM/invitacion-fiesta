@@ -201,8 +201,8 @@
       <p id="nPrevia" class="ayuda" style="margin-top:-.4rem" hidden>Ya enviaste una: la que escribas ahora la sustituye.</p>
       <div class="field">
         <label class="t" for="nTexto">Tu anécdota o secreto</label>
-        <textarea id="nTexto" maxlength="400" placeholder="Escríbela aquí…"></textarea>
-        <p id="nCont" class="contador">0 / 400</p>
+        <textarea id="nTexto" maxlength="1000" placeholder="Escríbela aquí…"></textarea>
+        <p id="nCont" class="contador">0 / 1000</p>
       </div>
       <button id="nEnviar" class="acepto" type="submit" disabled><span id="nEnviarTxt">Guardar mi anécdota</span></button>
       <p id="nErr" class="err" role="alert" hidden></p>
@@ -403,7 +403,7 @@ function abrirAnec() {
 }
 function salirAnec(ocultar) {
   nNombreOk = ""; nPinOk = "";
-  $("nNombre").value = ""; $("nPin").value = ""; $("nTexto").value = ""; $("nCont").textContent = "0 / 400";
+  $("nNombre").value = ""; $("nPin").value = ""; $("nTexto").value = ""; $("nCont").textContent = "0 / 1000";
   $("nErrEntrar").hidden = true; $("nErr").hidden = true; $("nOk").hidden = true; $("nPrevia").hidden = true;
   $("nFoto").removeAttribute("src"); $("nAvatar").classList.remove("con");
   $("anecEntrar").hidden = false; $("anecEscribir").hidden = true;
@@ -419,7 +419,7 @@ $("irAnecBtn").addEventListener("click", abrirAnec);
 $("nVolver").addEventListener("click", () => salirAnec(true));
 $("nNombre").addEventListener("input", nValidarEntrar);
 $("nPin").addEventListener("input", () => { $("nPin").value = $("nPin").value.replace(/[^0-9]/g, "").slice(0, 4); nValidarEntrar(); });
-$("nTexto").addEventListener("input", () => { $("nCont").textContent = $("nTexto").value.length + " / 400"; nValidar(); });
+$("nTexto").addEventListener("input", () => { $("nCont").textContent = $("nTexto").value.length + " / 1000"; nValidar(); });
 
 function nFalloEntrar(t) { $("nErrEntrar").textContent = t; $("nErrEntrar").hidden = false; $("nEntrarTxt").textContent = "Entrar"; nValidarEntrar(); }
 async function entrarAnec() {
@@ -441,7 +441,7 @@ async function entrarAnec() {
   nNombreOk = nombre; nPinOk = pin;
   $("nHola").textContent = d.nombre || nombre;
   if (d.fotoUrl) { $("nFoto").src = d.fotoUrl; $("nAvatar").classList.add("con"); }
-  if (d.anecdota) { $("nTexto").value = d.anecdota; $("nCont").textContent = d.anecdota.length + " / 400"; $("nPrevia").hidden = false; }
+  if (d.anecdota) { $("nTexto").value = d.anecdota; $("nCont").textContent = d.anecdota.length + " / 1000"; $("nPrevia").hidden = false; }
   $("nNombre").value = ""; $("nPin").value = "";
   $("anecEntrar").hidden = true; $("anecEscribir").hidden = false;
   nValidar();
@@ -463,7 +463,7 @@ $("anec").addEventListener("submit", async (ev) => {
     const res = await r.json();
     if (res === "no") return nFallo("No se pudo comprobar tu PIN. Sal y vuelve a entrar.");
     if (res === "bloqueado") return nFallo("Demasiados intentos. Espera 10 minutos e inténtalo de nuevo.");
-    if (res === "texto") return nFallo("Escribe entre 5 y 400 caracteres.");
+    if (res === "texto") return nFallo("Escribe entre 5 y 1000 caracteres.");
     if (res !== "ok") return nFallo("No se pudo guardar. Inténtalo de nuevo.");
   } catch (e) {
     return nFallo("Sin conexión. Inténtalo de nuevo cuando vuelva la señal.");
