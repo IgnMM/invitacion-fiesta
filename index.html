@@ -173,7 +173,7 @@
     <p class="cambiolink"><button type="button" id="volver" class="enlace">Volver</button></p>
   </form>
 
-  <p id="irAnec" class="cambiolink" hidden><button type="button" id="irAnecBtn" class="enlace">Escribir mi anécdota</button></p>
+  <p id="irAnec" class="cambiolink" hidden><button type="button" id="irAnecBtn" class="enlace">Entrar al juego</button></p>
 
   <form id="anec" class="card" hidden novalidate>
     <!-- Paso 1: entrar con nombre + PIN -->
@@ -398,6 +398,8 @@ let nNombreOk = "", nPinOk = "";
 function nValidarEntrar() { $("nEntrar").disabled = !($("nNombre").value.trim().length >= 2 && /^[0-9]{4}$/.test($("nPin").value)); }
 function nValidar() { $("nEnviar").disabled = $("nTexto").value.trim().length < 5; }
 function abrirAnec() {
+  // La anécdota ya está cerrada: este enlace lleva al juego, que pide la instrucción para la IA.
+  location.replace("jugar/"); return;
   $("form").hidden = true; $("hecho").hidden = true; $("cerrado").hidden = true; $("cambio").hidden = true; $("anec").hidden = false; actualizaEnlace();
   salirAnec(false);
 }
