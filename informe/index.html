@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Informe de la fiesta</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#06100e;color:#f5f2ea;font:16px system-ui,sans-serif;text-align:center;padding:24px}div{font-size:40px;letter-spacing:.3em;color:#ee1c7d}</style></head><body><main><div>○△□</div><p id="m">Cargando el informe…</p></main>
+<script>
+(async function(){
+  var m=document.getElementById("m");
+  try{
+    var k=location.hash.slice(1); if(!k) throw new Error("sin clave");
+    if(typeof DecompressionStream==="undefined") throw new Error("viejo");
+    var raw=Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),function(c){return c.charCodeAt(0);});
+    var key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+    var r=await fetch("datos.bin",{cache:"no-cache"}); if(!r.ok) throw new Error("red");
+    var buf=new Uint8Array(await r.arrayBuffer());
+    var dec=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
+    var html=await new Response(new Blob([dec]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    document.open();document.write(html);document.close();
+  }catch(e){ m.textContent=e.message==="viejo"?"Este navegador es demasiado antiguo. Abre el enlace en Chrome o Safari actualizado.":"No se ha podido abrir. Usa el enlace completo, tal como te lo han enviado."; }
+})();
+</script></body></html>
